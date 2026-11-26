@@ -1,6 +1,10 @@
 # Villa Al Narjis · Basement Living Area in 3D
 
-A measured 3D model of the **Living Area (الصالة بجوار المسبح)** from sheet **B-02**, built in three.js and rendered with three different engines.
+A concept 3D visual of the **Living Area (الصالة بجوار المسبح)**, traced from the PDF of sheet **B-02**, built in three.js and rendered with three different engines.
+
+> **Not for construction.** Dimensions are traced from a PDF, the ceiling height is assumed, and the stair, lift and
+> the rest of the basement are not modelled. The architect reviewed it on 2026-11-26 and found the measurements
+> do not match the design. Execution is built only from the architect's Revit model and issued drawings.
 
 | Item | Value | Source |
 |---|---|---|
