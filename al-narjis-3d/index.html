@@ -165,7 +165,7 @@ td.size{font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
     <div class="panel-head">
       <div class="eyebrow">B-07 · Living area · from B-02</div>
       <div class="room"><h1>Living Area</h1><span class="ar" lang="ar" dir="rtl">الصالة بجوار المسبح</span></div>
-      <div class="meta"><b>7.95 × 5.89 m</b> · 46.8 m² · ceiling <b>3.00 m</b>*</div>
+      <div class="meta"><b>7.95 × 5.89 m</b> · 46.8 m² · h <b>3.00 m</b>*</div>
       <button class="sheet-toggle" id="sheetToggle" aria-expanded="true" aria-controls="panel">Hide controls</button>
     </div>
 
@@ -246,11 +246,11 @@ td.size{font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
       </div>
       <div class="shots">
         <figure><div class="img"><img src="renders/three-realtime.jpg" alt="three.js real-time render of the living area" loading="lazy"></div>
-          <figcaption><b>three.js · WebGL raster</b><span>real-time · 60 fps · faked bounce light</span></figcaption></figure>
+          <figcaption><b>three.js · WebGL raster</b><span>real-time, 60 fps · bounce light is faked</span></figcaption></figure>
         <figure><div class="img"><img src="renders/three-pathtraced.jpg" alt="three-gpu-pathtracer render of the living area" loading="lazy"></div>
-          <figcaption><b>three-gpu-pathtracer · browser</b><span>progressive · 20–60 s on a desktop GPU</span></figcaption></figure>
+          <figcaption><b>three-gpu-pathtracer · in the browser</b><span>48 samples + denoise · grainy here (no GPU in the cloud box); keeps refining on yours</span></figcaption></figure>
         <figure><div class="img"><img src="renders/blender-cycles.jpg" alt="Blender Cycles render of the living area" loading="lazy"></div>
-          <figcaption><b>Blender Cycles 5.3 · offline</b><span>path traced + AI denoise · minutes per image</span></figcaption></figure>
+          <figcaption><b>Blender Cycles 5.3 · offline</b><span>64 samples + AI denoise · 10 min on 4 CPU cores</span></figcaption></figure>
       </div>
       <div class="cmp">
         <table>
@@ -651,7 +651,7 @@ const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 200);
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const controls = new OrbitControls(camera, canvasEl); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = true;
 
-let mats, waterMat, ceilingGroup, ledMats = [], shadeMats = [], glassPanes = [];
+let mats, waterMat, ceilingGroup, ledMats = [], shadeMats = [], glassPanes = [], poolWater = null;
 const L = {}; // lights by role
 
 /* =====================================================================
@@ -768,12 +768,12 @@ function buildArchitecture() {
   };
   pane(0.21, 3.18, 1); pane(4.00, 5.64, 1); pane(6.16, 7.51, 0);
   // ---- structural slab over everything indoors ----
-  boxAt(-3.54, W + D.wall, slab, slab + 0.3, -4.24, glzB, P, PS, model, 'slab');
 }
 
 function buildCeilingAndLights() {
   const { W, L: Ld, H, slab } = D;
   ceilingGroup = new THREE.Group(); ceilingGroup.name = 'ceiling'; model.add(ceilingGroup);
+  boxAt(-3.54, W + D.wall, slab, slab + 0.3, -4.24, D.glzB, mats.plaster, 2, ceilingGroup, 'slab');
   // main ceiling with 120 mm cove slots on N, E, W (L2 indirect light)
   boxAt(0.12, W - 0.12, H, H + 0.02, 0.12, Ld, mats.ceiling, 2, ceilingGroup, 'ceiling_living');
   boxAt(-3.30, -0.07, H, H + 0.02, 0, Ld, mats.ceiling, 2, ceilingGroup, 'ceiling_sitting');
@@ -815,7 +815,7 @@ function buildCourtyard() {
   boxAt(x0, x1, -1.5, -0.12, z1 - 0.02, z1, mats.mosaic, 0.5, court);
   boxAt(x0, x0 + 0.02, -1.5, -0.12, z0, z1, mats.mosaic, 0.5, court);
   boxAt(x1 - 0.02, x1, -1.5, -0.12, z0, z1, mats.mosaic, 0.5, court);
-  const water = floorAt(x0 + 0.02, x1 - 0.02, z0 + 0.02, z1 - 0.02, -0.10, waterMat, 1.8, 1.8, court); water.name = 'pool_water';
+  const water = floorAt(x0 + 0.02, x1 - 0.02, z0 + 0.02, z1 - 0.02, -0.10, waterMat, 1.8, 1.8, court); water.name = 'pool_water'; poolWater = water;
   // terrace west of pool (3.40 m on B-02) + coping
   boxAt(-3.30, x0, -0.04, 0, z0, z1, mats.paving, 2.4, court, 'terrace');
   // planter strip + courtyard walls (outside measured scope: concept only)
@@ -931,9 +931,9 @@ function buildDims() {
   const zc = 3.25, sxA = AXIS - 0.9 - 0.475, sxB = AXIS + 0.9 + 0.475;
   label('<b>S1</b>Sofa 3000 × 950', 'tag', v(sxA, 1.05, zc));
   label('<b>S1</b>Sofa 3000 × 950', 'tag', v(sxB, 1.05, zc));
-  label('<b>T1</b>Table Ø900', 'tag', v(AXIS, 0.62, zc));
-  label('<b>L1</b>Downlights @ 2700', 'tag', v(D.downlights.xs[1], D.H - 0.15, D.downlights.zs[0]));
-  label('<b>F1</b>Porcelain 600 × 1200', 'tag', v(1.2, 0.05, 2.7));
+  label('<b>T1</b>Table Ø900', 'tag', v(AXIS, 0.62, zc + 0.55));
+  label('<b>L1</b>Downlights @ 2700', 'tag', v(D.downlights.xs[2], D.H - 0.15, D.downlights.zs[1]));
+  label('<b>F1</b>Porcelain 600 × 1200', 'tag', v(1.25, 0.05, 4.9));
 }
 
 /* =====================================================================
@@ -956,7 +956,8 @@ function applyLight() {
   L.hemi.intensity = pt ? 0 : (day ? 0.35 : 0.12);
   L.fill.visible = L.hemi.visible = !pt; // fakes for raster only; the path tracer would draw the fill panel
   glassPanes.forEach(g => g.visible = !pt); // arch-viz practice: clear glass is left out of path tracing (frames stay)
-  renderer.toneMappingExposure = pt ? (day ? 3.0 : 1.6) : (day ? 0.92 : 1.0);
+  if (poolWater) poolWater.visible = !pt;   // water caustics = fireflies at browser sample counts
+  renderer.toneMappingExposure = pt ? (day ? 2.3 : 1.6) : (day ? 0.92 : 1.0);
 }
 
 /* =====================================================================
@@ -1025,7 +1026,7 @@ async function enablePathTracing() {
         dq.material.map = target.texture; dq.material.opacity = quad.material.opacity; dq.material.blending = quad.material.blending;
         const ac = r.autoClear; r.autoClear = false; dq.render(r); r.autoClear = ac;
       };
-      pathTracer.bounces = 6; pathTracer.transmissiveBounces = 8; pathTracer.filterGlossyFactor = 0.6;
+      pathTracer.bounces = 5; pathTracer.transmissiveBounces = 6; pathTracer.filterGlossyFactor = 1.0;
       pathTracer.minSamples = 1; pathTracer.fadeDuration = 250; pathTracer.dynamicLowRes = true; pathTracer.lowResScale = 0.3;
       pathTracer.renderScale = Math.min(1, 1.25 / renderer.getPixelRatio());
       pathTracer.tiles.set(lowPower ? 3 : 2, lowPower ? 3 : 2);
