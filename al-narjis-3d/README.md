@@ -72,3 +72,20 @@ The models load from `models/`, so open the page through a web server (`npx serv
 | GlassVaseFlowers | vases on credenza | real size | CC0 (Eric Chadwick, Rico Cilliers) |
 
 Source: https://github.com/KhronosGroup/glTF-Sample-Assets. Cushions on the real sofas are placed by ray-casting onto the sofa's back and seat.
+
+## Rebuilding from the architect's BIM model (IFC)
+
+A Revit `.rvt` file can't be read without Revit: its geometry is stored in undocumented, compressed Autodesk
+streams. The open **IFC** export carries the same 3D model (walls, doors, windows, stairs, slabs, rooms, levels)
+with exact sizes, and `tools/ifc_to_web.py` turns it into a GLB for this page plus a measurement report.
+
+```bash
+pip install ifcopenshell trimesh numpy
+python tools/ifc_to_web.py model.ifc out --list                 # storeys + element counts
+python tools/ifc_to_web.py model.ifc out --storey "Basement"    # -> out/basement.glb + out/basement.json
+```
+
+Tested on a public Revit-exported IFC (doors 0.91 × 2.11 m, windows, walls and storey heights came through exactly).
+
+**Revit export settings:** File → Export → IFC → *IFC 2x3 Coordination View 2.0* (or *IFC4 Reference View*) →
+Modify setup → tick *Export base quantities* and *Export rooms*; detail level *Medium*.
