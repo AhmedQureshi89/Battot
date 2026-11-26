@@ -1,0 +1,533 @@
+{
+  "units": "metres, three.js Y-up, origin NW inside corner of living area",
+  "views": {
+    "hero": {
+      "pos": [
+        3.98,
+        1.5,
+        0.35
+      ],
+      "target": [
+        3.98,
+        0.95,
+        6.5
+      ],
+      "fov": 52
+    },
+    "lounge": {
+      "pos": [
+        5.2,
+        1.48,
+        5.55
+      ],
+      "target": [
+        3,
+        1,
+        0
+      ],
+      "fov": 60
+    },
+    "corner": {
+      "pos": [
+        7.45,
+        1.85,
+        4.6
+      ],
+      "target": [
+        2.2,
+        0.75,
+        2.6
+      ],
+      "fov": 60
+    },
+    "plan": {
+      "pos": [
+        3.98,
+        22,
+        3.9
+      ],
+      "target": [
+        3.98,
+        0,
+        3.89
+      ],
+      "fov": 32,
+      "plan": true
+    }
+  },
+  "dims": {
+    "W": 7.95,
+    "L": 5.89,
+    "H": 3,
+    "slab": 3.25,
+    "wall": 0.24,
+    "glzA": 5.89,
+    "glzB": 6.08,
+    "corridorX": 6.61,
+    "pool": {
+      "x0": 0.08,
+      "w": 8.1,
+      "z0": 6.08,
+      "d": 2.8
+    },
+    "S1": {
+      "L": 3,
+      "D": 0.95
+    },
+    "T1": {
+      "dia": 0.9
+    },
+    "downlights": {
+      "xs": [
+        1.39,
+        4.08,
+        6.78
+      ],
+      "zs": [
+        0.63,
+        4.55
+      ]
+    }
+  },
+  "lights": [
+    {
+      "type": "SpotLight",
+      "name": "L1_downlight",
+      "role": "L1",
+      "rasterOnly": false,
+      "color": "#ffd2a1",
+      "pos": [
+        1.39,
+        2.97,
+        0.63
+      ],
+      "target": [
+        1.39,
+        0,
+        0.63
+      ],
+      "angle": 0.62,
+      "penumbra": 0.75,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "L1_downlight",
+      "role": "L1",
+      "rasterOnly": false,
+      "color": "#ffd2a1",
+      "pos": [
+        1.39,
+        2.97,
+        4.55
+      ],
+      "target": [
+        1.39,
+        0,
+        4.55
+      ],
+      "angle": 0.62,
+      "penumbra": 0.75,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "L1_downlight",
+      "role": "L1",
+      "rasterOnly": false,
+      "color": "#ffd2a1",
+      "pos": [
+        4.08,
+        2.97,
+        0.63
+      ],
+      "target": [
+        4.08,
+        0,
+        0.63
+      ],
+      "angle": 0.62,
+      "penumbra": 0.75,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "L1_downlight",
+      "role": "L1",
+      "rasterOnly": false,
+      "color": "#ffd2a1",
+      "pos": [
+        4.08,
+        2.97,
+        4.55
+      ],
+      "target": [
+        4.08,
+        0,
+        4.55
+      ],
+      "angle": 0.62,
+      "penumbra": 0.75,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "L1_downlight",
+      "role": "L1",
+      "rasterOnly": false,
+      "color": "#ffd2a1",
+      "pos": [
+        6.78,
+        2.97,
+        0.63
+      ],
+      "target": [
+        6.78,
+        0,
+        0.63
+      ],
+      "angle": 0.62,
+      "penumbra": 0.75,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "L1_downlight",
+      "role": "L1",
+      "rasterOnly": false,
+      "color": "#ffd2a1",
+      "pos": [
+        6.78,
+        2.97,
+        4.55
+      ],
+      "target": [
+        6.78,
+        0,
+        4.55
+      ],
+      "angle": 0.62,
+      "penumbra": 0.75,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "RectAreaLight",
+      "name": "L2_cove_N",
+      "role": "L2",
+      "rasterOnly": false,
+      "color": "#ffcf96",
+      "pos": [
+        3.355,
+        3.01,
+        0.07
+      ],
+      "target": null,
+      "width": 6.41,
+      "height": 0.09,
+      "quaternion": [
+        -0.7071067811865475,
+        0,
+        0,
+        0.7071067811865476
+      ]
+    },
+    {
+      "type": "RectAreaLight",
+      "name": "L2_cove_W",
+      "role": "L2",
+      "rasterOnly": false,
+      "color": "#ffcf96",
+      "pos": [
+        0.05,
+        3.01,
+        2.945
+      ],
+      "target": null,
+      "width": 0.08,
+      "height": 5.59,
+      "quaternion": [
+        -0.7071067811865475,
+        0,
+        0,
+        0.7071067811865476
+      ]
+    },
+    {
+      "type": "RectAreaLight",
+      "name": "L2_cove_E",
+      "role": "L2",
+      "rasterOnly": false,
+      "color": "#ffcf96",
+      "pos": [
+        7.9,
+        3.01,
+        2.945
+      ],
+      "target": null,
+      "width": 0.08,
+      "height": 5.59,
+      "quaternion": [
+        -0.7071067811865475,
+        0,
+        0,
+        0.7071067811865476
+      ]
+    },
+    {
+      "type": "DirectionalLight",
+      "name": "sun",
+      "role": "",
+      "rasterOnly": false,
+      "color": "#fff0db",
+      "pos": [
+        -0.020000000000000018,
+        15,
+        0.5
+      ],
+      "target": [
+        3.98,
+        0,
+        7.5
+      ],
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "RectAreaLight",
+      "name": "window_fill",
+      "role": "",
+      "rasterOnly": true,
+      "color": "#fde8cc",
+      "pos": [
+        3.98,
+        1.5,
+        5.84
+      ],
+      "target": null,
+      "width": 7.2,
+      "height": 2.8,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "HemisphereLight",
+      "name": "",
+      "role": "",
+      "rasterOnly": true,
+      "color": "#efe9e0",
+      "pos": [
+        0,
+        1,
+        0
+      ],
+      "target": null,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "courtyard_uplight",
+      "role": "uplight",
+      "rasterOnly": false,
+      "color": "#ffc58a",
+      "pos": [
+        -1.6,
+        0.5,
+        9.1
+      ],
+      "target": [
+        -1.6,
+        4.5,
+        9.18
+      ],
+      "angle": 0.5,
+      "penumbra": 0.8,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "courtyard_uplight",
+      "role": "uplight",
+      "rasterOnly": false,
+      "color": "#ffc58a",
+      "pos": [
+        0.75,
+        0.5,
+        9.1
+      ],
+      "target": [
+        0.75,
+        4.5,
+        9.18
+      ],
+      "angle": 0.5,
+      "penumbra": 0.8,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "courtyard_uplight",
+      "role": "uplight",
+      "rasterOnly": false,
+      "color": "#ffc58a",
+      "pos": [
+        2.35,
+        0.5,
+        9.1
+      ],
+      "target": [
+        2.35,
+        4.5,
+        9.18
+      ],
+      "angle": 0.5,
+      "penumbra": 0.8,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "courtyard_uplight",
+      "role": "uplight",
+      "rasterOnly": false,
+      "color": "#ffc58a",
+      "pos": [
+        5,
+        0.5,
+        9.1
+      ],
+      "target": [
+        5,
+        4.5,
+        9.18
+      ],
+      "angle": 0.5,
+      "penumbra": 0.8,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "SpotLight",
+      "name": "courtyard_uplight",
+      "role": "uplight",
+      "rasterOnly": false,
+      "color": "#ffc58a",
+      "pos": [
+        7.15,
+        0.5,
+        9.1
+      ],
+      "target": [
+        7.15,
+        4.5,
+        9.18
+      ],
+      "angle": 0.5,
+      "penumbra": 0.8,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "PointLight",
+      "name": "table_lamp",
+      "role": "lamp",
+      "rasterOnly": false,
+      "color": "#ffc98d",
+      "pos": [
+        2.605,
+        0.99,
+        1.38
+      ],
+      "target": null,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "PointLight",
+      "name": "table_lamp",
+      "role": "lamp",
+      "rasterOnly": false,
+      "color": "#ffc98d",
+      "pos": [
+        5.3549999999999995,
+        0.99,
+        1.38
+      ],
+      "target": null,
+      "quaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}
