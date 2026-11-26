@@ -74,6 +74,14 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.jpg': 'i
     }
     await settle(800);
     const f = path.join(OUT, `pt-${view}-${light}-${n}.png`); await page.screenshot({ path: f, timeout: 300000 }); console.log('saved', f, ((Date.now() - t1) / 1000).toFixed(0) + 's');
+  } else if (cmd === 'diag') { // path tracer scene stats for a furniture set
+    await page.evaluate(m => window.__app.setFurniture(m), args[0] || 'real');
+    await page.evaluate(() => window.__app.setMode('pt'));
+    console.log('diag', args[0] || 'real', JSON.stringify(await page.evaluate(() => {
+      const { pathTracer: pt, sun, scene } = window.__app.debug(); const u = pt._pathTracer.material.uniforms;
+      let meshes = 0, tris = 0; scene.traverse(o => { if (o.isMesh) { let v = true, q = o; while (q) { if (!q.visible) v = false; q = q.parent; } if (v) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } } });
+      return { lights: u.lights.value.count, envIntensity: u.environmentIntensity.value, textures: u.textures.value.image?.depth, visibleMeshes: meshes, tris: Math.round(tris), sun: { intensity: sun.intensity, visible: sun.visible } };
+    })));
   } else if (cmd === 'glb') {
     const b64 = await page.evaluate(() => window.__app.exportGLB());
     fs.writeFileSync(path.join(OUT, 'living-area.glb'), Buffer.from(b64, 'base64'));

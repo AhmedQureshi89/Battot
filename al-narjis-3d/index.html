@@ -39,7 +39,8 @@ html,body{height:100%}
 body{background:var(--paper);color:var(--ink);font-family:var(--font-sans);overflow:hidden;-webkit-font-smoothing:antialiased}
 #app{position:fixed;inset:0;background:#d8d0c2}
 #c{display:block;width:100%;height:100%;touch-action:none;outline:none}
-#labels{position:absolute;inset:0;pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:1}
+.titleblock,.panel{z-index:2}
 
 /* ---------- dimension + tag labels (drawn like the sheet's annotations) ---------- */
 .dim{font:500 12px/1 var(--font-mono);color:#fff;background:rgba(33,99,87,.92);padding:4px 6px;border-radius:2px;white-space:nowrap;letter-spacing:.02em;font-variant-numeric:tabular-nums}
@@ -117,6 +118,8 @@ td.size{font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
 .shots figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
 .shots .img{aspect-ratio:16/9;max-width:100%;background:var(--chip);border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .shots img{width:100%;height:100%;object-fit:cover;display:block}
+.shots .try p{margin:0;padding:16px;font-size:13.5px;line-height:1.5;color:var(--muted);text-align:center;max-width:32ch}
+.shots .try b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
 .shots figcaption{display:flex;flex-direction:column;gap:2px}
 .shots figcaption b{font:600 14px/1.3 var(--font-sans)}
 .shots figcaption span{font:400 12px/1.45 var(--font-mono);color:var(--muted)}
@@ -173,7 +176,7 @@ td.size{font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
       <div class="label">Render engine</div>
       <div class="seg" role="group" aria-label="Render engine">
         <button id="mRaster" aria-pressed="true">Real-time<small>three.js WebGL</small></button>
-        <button id="mPT" aria-pressed="false">Path traced<small>three-gpu-pathtracer</small></button>
+        <button id="mPT" aria-pressed="false">Path traced · beta<small>needs a GPU</small></button>
       </div>
       <div class="status" id="status">Real-time · drag to orbit</div>
       <div class="bar" aria-hidden="true"><i id="bar"></i></div>
@@ -184,6 +187,14 @@ td.size{font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
       <div class="seg" role="group" aria-label="Light scene">
         <button id="lDay" aria-pressed="true">Day<small>sun + courtyard sky</small></button>
         <button id="lEve" aria-pressed="false">Evening<small>3000 K L1 + L2</small></button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">Furniture</div>
+      <div class="seg" role="group" aria-label="Furniture set">
+        <button id="fReal" aria-pressed="true">Real models<small>Wayfair scans</small></button>
+        <button id="fBlock" aria-pressed="false">Simple blocks<small>exact S1 · T1</small></button>
       </div>
     </div>
 
@@ -211,7 +222,7 @@ td.size{font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
         <table>
           <thead><tr><th>Tag</th><th>Item</th><th>Size (mm)</th></tr></thead>
           <tbody>
-            <tr><td class="code"><span>S1</span></td><td>Sofa, ivory bouclé ×2</td><td class="size">3000 × 950</td></tr>
+            <tr><td class="code"><span>S1</span></td><td>Sofa ×2, ivory velvet (real model fitted to S1)</td><td class="size">3000 × 950</td></tr>
             <tr><td class="code"><span>T1</span></td><td>Coffee table, smoked oak ×2</td><td class="size">Ø900</td></tr>
             <tr><td class="code"><span>L1</span></td><td>Downlight ×6, 3000 K</td><td class="size">@2700 c/c</td></tr>
             <tr><td class="code"><span>L2</span></td><td>Indirect cove, 3000 K</td><td class="size">N · E · W</td></tr>
@@ -220,9 +231,12 @@ td.size{font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
             <tr><td class="code"><span class="prop">R</span></td><td>Jute rug, terracotta border</td><td class="size">3000 × 4000</td></tr>
             <tr><td class="code"><span class="prop">C</span></td><td>Fluted oak credenza</td><td class="size">2400 × 450 × 600</td></tr>
             <tr><td class="code"><span class="prop">SC</span></td><td>Oak fin screen to sitting area</td><td class="size">40 fins @100</td></tr>
+            <tr><td class="code"><span class="prop">P</span></td><td>Silk floor pouf ×2, terracotta</td><td class="size">Ø610 × 200</td></tr>
+            <tr><td class="code"><span class="prop">TL</span></td><td>Glass table lamp ×2</td><td class="size">Ø300 × 476</td></tr>
           </tbody>
         </table>
         <p class="note">Green tags come from sheets B-02 to B-04. Grey tags are new proposals in this model. <b>*</b> Ceiling height is assumed; B-04 says heights depend on MEP coordination.</p>
+        <p class="note">Real models: sofa, pouf, table lamp and olive dish © Wayfair LLC (Eric Chadwick), plant materials © Darmstadt Graphics Group, all CC BY 4.0; glass vases and plant mesh CC0. Source: Khronos glTF Sample Assets. The sofa is stretched to the S1 size (3000 × 950); the others keep their real size.</p>
       </details>
     </div>
   </aside>
@@ -247,17 +261,17 @@ td.size{font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
       <div class="shots">
         <figure><div class="img"><img src="renders/three-realtime.jpg" alt="three.js real-time render of the living area" loading="lazy"></div>
           <figcaption><b>three.js · WebGL raster</b><span>real-time, 60 fps · bounce light is faked</span></figcaption></figure>
-        <figure><div class="img"><img src="renders/three-pathtraced.jpg" alt="three-gpu-pathtracer render of the living area" loading="lazy"></div>
-          <figcaption><b>three-gpu-pathtracer · in the browser</b><span>48 samples + denoise · grainy here (no GPU in the cloud box); keeps refining on yours</span></figcaption></figure>
+        <figure><div class="img try"><p><b>Try it live</b>Close this panel and press <em>Path traced</em>. It refines the view you are looking at, on your own graphics card.</p></div>
+          <figcaption><b>three-gpu-pathtracer · in the browser (beta)</b><span>not captured: the build machine has no GPU</span></figcaption></figure>
         <figure><div class="img"><img src="renders/blender-cycles.jpg" alt="Blender Cycles render of the living area" loading="lazy"></div>
-          <figcaption><b>Blender Cycles 5.3 · offline</b><span>64 samples + AI denoise · 10 min on 4 CPU cores</span></figcaption></figure>
+          <figcaption><b>Blender Cycles 5.3 · offline</b><span>64 samples + AI denoise · 4.5 min on 4 CPU cores</span></figcaption></figure>
       </div>
       <div class="cmp">
         <table>
           <thead><tr><th>Engine</th><th>Type</th><th>Realism</th><th>Speed</th><th>Runs in browser</th><th>Best for</th></tr></thead>
           <tbody>
             <tr><td>three.js (WebGL)</td><td>Real-time raster</td><td>Good</td><td>60 fps</td><td>Yes, any device</td><td>Walk-throughs, client links, phones</td></tr>
-            <tr><td>three-gpu-pathtracer<span class="pick">Built in</span></td><td>Path tracing in the browser</td><td>Very high</td><td>Seconds to a minute</td><td>Yes, needs a decent GPU</td><td>"Photo mode" on the same live model</td></tr>
+            <tr><td>three-gpu-pathtracer<span class="pick">Beta</span></td><td>Path tracing in the browser</td><td>Very high</td><td>Seconds to minutes</td><td>Yes, needs a decent GPU</td><td>"Photo mode" on the same live model</td></tr>
             <tr><td>Blender Cycles<span class="pick">Hero shots</span></td><td>Offline path tracing</td><td>Highest</td><td>Minutes per image</td><td>No, server or desktop</td><td>Final client renders and videos</td></tr>
             <tr><td>Babylon.js 9</td><td>Real-time raster (WebGL / WebGPU)</td><td>Good, similar to three.js</td><td>60 fps</td><td>Yes</td><td>Teams that want an all-in-one engine</td></tr>
             <tr><td>Unreal Engine 5 (Lumen)</td><td>Real-time global illumination</td><td>Very high</td><td>30–60 fps on a gaming GPU</td><td>Only via pixel streaming</td><td>Desktop VR and immersive walk-throughs</td></tr>
@@ -283,6 +297,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =====================================================================
    1. MEASUREMENTS  (metres, from sheet B-02 "furniture layout", 1:100)
@@ -651,7 +666,7 @@ const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 200);
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const controls = new OrbitControls(camera, canvasEl); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = true;
 
-let mats, waterMat, ceilingGroup, ledMats = [], shadeMats = [], glassPanes = [], poolWater = null;
+let mats, waterMat, ceilingGroup, ledMats = [], shadeMats = [], glassPanes = [];
 const L = {}; // lights by role
 
 /* =====================================================================
@@ -711,14 +726,16 @@ async function build() {
   buildArchitecture();
   buildCeilingAndLights();
   buildCourtyard();
-  await step('Upholstering S1 sofas…', 82);
-  buildFurniture();
+  await step('Upholstering S1 sofas…', 76);
+  const fur = buildFurniture();
+  try { await buildRealFurniture(fur); } catch (e) { console.warn('Real furniture not loaded', e); $('fReal').disabled = true; $('fReal').title = 'Models could not be loaded (open the page through a web server).'; }
+  await step('Furniture placed', 88);
   buildDims();
 
   model.traverse(o => {
     if (!o.isMesh) return;
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
-    o.castShadow = !(m === mats.glass || m === waterMat || m === mats.led || m === mats.lens);
+    o.castShadow = !(m === mats.glass || m === waterMat || m === mats.led || m === mats.lens || m.transmission > 0);
     o.receiveShadow = !(m === mats.led || m === mats.lens);
   });
 }
@@ -815,7 +832,7 @@ function buildCourtyard() {
   boxAt(x0, x1, -1.5, -0.12, z1 - 0.02, z1, mats.mosaic, 0.5, court);
   boxAt(x0, x0 + 0.02, -1.5, -0.12, z0, z1, mats.mosaic, 0.5, court);
   boxAt(x1 - 0.02, x1, -1.5, -0.12, z0, z1, mats.mosaic, 0.5, court);
-  const water = floorAt(x0 + 0.02, x1 - 0.02, z0 + 0.02, z1 - 0.02, -0.10, waterMat, 1.8, 1.8, court); water.name = 'pool_water'; poolWater = water;
+  const water = floorAt(x0 + 0.02, x1 - 0.02, z0 + 0.02, z1 - 0.02, -0.10, waterMat, 1.8, 1.8, court); water.name = 'pool_water';
   // terrace west of pool (3.40 m on B-02) + coping
   boxAt(-3.30, x0, -0.04, 0, z0, z1, mats.paving, 2.4, court, 'terrace');
   // planter strip + courtyard walls (outside measured scope: concept only)
@@ -858,15 +875,17 @@ function sofaS1(mirror) {
   return g;
 }
 
+let furnBlock = null, furnReal = null, furnMode = 'real';
 function buildFurniture() {
   const fur = new THREE.Group(); fur.name = 'furniture'; model.add(fur);
+  const blk = new THREE.Group(); blk.name = 'furniture_simple'; fur.add(blk); furnBlock = blk;
   const zc = 3.25, gap = 1.80, sxA = AXIS - gap / 2 - D.S1.D / 2, sxB = AXIS + gap / 2 + D.S1.D / 2;
   // S1 sofas facing each other, long side perpendicular to the glazing (concept render B-01)
-  const a = sofaS1(false); a.position.set(sxA, 0, zc); fur.add(a);
-  const b = sofaS1(true); b.position.set(sxB, 0, zc); b.rotation.y = Math.PI; fur.add(b);
+  const a = sofaS1(false); a.position.set(sxA, 0, zc); blk.add(a);
+  const b = sofaS1(true); b.position.set(sxB, 0, zc); b.rotation.y = Math.PI; blk.add(b);
   // throw over sofa B south arm
-  const thr = rbox(0.42, 0.07, 0.5, 0.03, mats.knit, 6); thr.position.set(sxB - 0.12, 0.505, zc + 1.08); thr.rotation.y = 0.18; fur.add(thr);
-  const thr2 = rbox(0.4, 0.05, 0.48, 0.024, mats.knit, 6); thr2.position.set(sxB - 0.1, 0.565, zc + 1.06); thr2.rotation.y = 0.1; fur.add(thr2);
+  const thr = rbox(0.42, 0.07, 0.5, 0.03, mats.knit, 6); thr.position.set(sxB - 0.12, 0.505, zc + 1.08); thr.rotation.y = 0.18; blk.add(thr);
+  const thr2 = rbox(0.4, 0.05, 0.48, 0.024, mats.knit, 6); thr2.position.set(sxB - 0.1, 0.565, zc + 1.06); thr2.rotation.y = 0.1; blk.add(thr2);
   // R: jute rug 3000 x 4000
   const rug = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.012, 4.0), mats.rug); // top face UV 0..1 = whole rug
   rug.position.set(AXIS, 0.006, zc); rug.name = 'rug_3000x4000'; fur.add(rug);
@@ -874,16 +893,16 @@ function buildFurniture() {
   const t1Profile = [[0, 0.03], [0.36, 0.03], [0.38, 0.012], [0.38, 0], [0.4, 0], [0.4, 0.04], [0.448, 0.05], [0.45, 0.07], [0.45, 0.335], [0.443, 0.352], [0.425, 0.36], [0, 0.36]];
   for (const dz of [-0.5, 0.5]) { const t = planarUV(lathe(t1Profile, mats.oakDark, 64)); t.position.set(AXIS, 0.012, zc + dz); t.name = 'T1_table_D900'; fur.add(t); }
   // table decor: wooden bowl, books, vase with olive sprig
-  const bowl = planarUV(lathe([[0, 0], [0.08, 0], [0.16, 0.04], [0.17, 0.075], [0.16, 0.078], [0.07, 0.03], [0, 0.03]], mats.oak, 48)); bowl.position.set(AXIS - 0.05, 0.372, zc - 0.5); fur.add(bowl);
+  const bowl = planarUV(lathe([[0, 0], [0.08, 0], [0.16, 0.04], [0.17, 0.075], [0.16, 0.078], [0.07, 0.03], [0, 0.03]], mats.oak, 48)); bowl.position.set(AXIS - 0.05, 0.372, zc - 0.5); blk.add(bowl);
   [[0.30, 0.22, 0.035, 0], [0.27, 0.2, 0.03, 2], [0.24, 0.18, 0.028, 1]].reduce((y, [w, d, h, mi], i) => { const bk = new THREE.Mesh(boxGeo(w, h, d), mats.books[mi]); bk.position.set(AXIS + 0.12, y + h / 2, zc + 0.42); bk.rotation.y = 0.2 + i * 0.12; fur.add(bk); return y + h; }, 0.372);
   const vase = lathe([[0, 0], [0.05, 0], [0.075, 0.06], [0.07, 0.14], [0.035, 0.2], [0.03, 0.24], [0.034, 0.25]], mats.ceramic); vase.position.set(AXIS - 0.15, 0.372, zc + 0.62); fur.add(vase);
   const sprig = oliveTree({ height: 0.55, spread: 0.18, seed: 3, leaves: 220 }, mats); sprig.position.set(AXIS - 0.15, 0.58, zc + 0.62); fur.add(sprig);
   // side tables + table lamps at sofa ends (north)
   for (const x of [sxA, sxB]) {
     const st = planarUV(lathe([[0, 0], [0.2, 0], [0.2, 0.5], [0.225, 0.505], [0.225, 0.53], [0, 0.53]], mats.oak, 48)); st.position.set(x, 0, 1.38); fur.add(st);
-    const base = lathe([[0, 0], [0.07, 0], [0.11, 0.08], [0.1, 0.2], [0.05, 0.27], [0.02, 0.3], [0.015, 0.42]], mats.clayPot); base.position.set(x, 0.53, 1.38); fur.add(base);
-    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.26, 48, 1, true), mats.shade); shade.position.set(x, 0.53 + 0.5, 1.38); fur.add(shade);
-    const pl = new THREE.PointLight('#ffc98d', 0, 0, 2); pl.position.set(x, 0.53 + 0.46, 1.38); pl.userData.role = 'lamp'; pl.name = 'table_lamp'; lightRig.add(pl); (L.lamp ||= []).push(pl);
+    const base = lathe([[0, 0], [0.07, 0], [0.11, 0.08], [0.1, 0.2], [0.05, 0.27], [0.02, 0.3], [0.015, 0.42]], mats.clayPot); base.position.set(x, 0.53, 1.38); blk.add(base);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.26, 48, 1, true), mats.shade); shade.position.set(x, 0.53 + 0.5, 1.38); blk.add(shade);
+    const pl = new THREE.PointLight('#ffc98d', 0, 0, 2); pl.position.set(x, 0.53 + 0.4, 1.38); pl.userData.role = 'lamp'; pl.name = 'table_lamp'; lightRig.add(pl); (L.lamp ||= []).push(pl);
   }
   // C: fluted oak credenza 2400 x 450 x 600 on the north wall + Sadu textile above
   const cx = AXIS, cz = 0.05 + 0.225;
@@ -893,7 +912,7 @@ function buildFurniture() {
   const flutes = []; for (let x = cx - 1.185; x <= cx + 1.186; x += 0.03) { const c = new THREE.CylinderGeometry(0.0135, 0.0135, 0.47, 8, 1, false, 0, Math.PI); c.rotateY(-Math.PI / 2); c.translate(x, 0.08 + 0.245, cz + 0.2); flutes.push(c); }
   const fl = new THREE.Mesh(mergeGeometries(flutes), mats.oak); fl.name = 'credenza_flutes'; fur.add(fl);
   const v1 = lathe([[0, 0], [0.09, 0], [0.15, 0.1], [0.16, 0.22], [0.1, 0.36], [0.06, 0.42], [0.065, 0.46]], mats.pottery); v1.position.set(cx - 0.85, 0.6, cz); fur.add(v1);
-  const v2 = lathe([[0, 0], [0.06, 0], [0.1, 0.07], [0.1, 0.16], [0.05, 0.25], [0.045, 0.3]], mats.ceramic); v2.position.set(cx - 0.55, 0.6, cz + 0.03); fur.add(v2);
+  const v2 = lathe([[0, 0], [0.06, 0], [0.1, 0.07], [0.1, 0.16], [0.05, 0.25], [0.045, 0.3]], mats.ceramic); v2.position.set(cx - 0.55, 0.6, cz + 0.03); blk.add(v2);
   const bw = lathe([[0, 0], [0.07, 0], [0.15, 0.05], [0.16, 0.09], [0.15, 0.092], [0.06, 0.04], [0, 0.04]], mats.clayPot); bw.position.set(cx + 0.55, 0.6, cz); fur.add(bw);
   [[0.32, 0.24, 0.04, 3], [0.28, 0.21, 0.035, 0]].reduce((y, [w, d, h, mi]) => { const bk = new THREE.Mesh(boxGeo(w, h, d), mats.books[mi]); bk.position.set(cx + 0.95, y + h / 2, cz); fur.add(bk); return y + h; }, 0.6);
   boxAt(cx - 0.72, cx + 0.72, 1.06, 2.0, 0.05, 0.075, mats.oakDark, 1, fur, 'art_frame');
@@ -902,10 +921,82 @@ function buildFurniture() {
   const pot = lathe([[0, 0], [0.2, 0], [0.3, 0.12], [0.33, 0.4], [0.31, 0.55], [0.29, 0.56], [0.27, 0.5], [0, 0.5]], mats.stonePot); pot.position.set(0.75, 0, 0.85); fur.add(pot);
   const indoor = oliveTree({ height: 1.9, spread: 0.6, seed: 31, leaves: 3000 }, mats); indoor.position.set(0.75, 0.5, 0.85); fur.add(indoor);
   const u1 = lathe([[0, 0], [0.12, 0], [0.18, 0.08], [0.23, 0.28], [0.22, 0.45], [0.15, 0.6], [0.1, 0.66], [0.11, 0.7]], mats.pottery); u1.position.set(6.85, 0, 5.45); fur.add(u1);
-  const u2 = lathe([[0, 0], [0.09, 0], [0.14, 0.06], [0.17, 0.2], [0.15, 0.34], [0.08, 0.44], [0.085, 0.47]], mats.pottery); u2.position.set(6.45, 0, 5.6); u2.rotation.y = 1; fur.add(u2);
+  const u2 = lathe([[0, 0], [0.09, 0], [0.14, 0.06], [0.17, 0.2], [0.15, 0.34], [0.08, 0.44], [0.085, 0.47]], mats.pottery); u2.position.set(6.45, 0, 5.6); u2.rotation.y = 1; blk.add(u2);
   // sitting area beyond the fins: low bench + pouf (context)
   const bench = rbox(0.62, 0.42, 2.4, 0.05, mats.fabric); bench.position.set(-2.95, 0.21, 3.0); fur.add(bench);
   const pouf = lathe([[0, 0], [0.24, 0], [0.27, 0.05], [0.27, 0.36], [0.24, 0.42], [0, 0.42]], mats.clayFabric); pouf.position.set(-1.7, 0, 3.1); fur.add(pouf);
+  return fur;
+}
+
+/* ---------- REAL FURNITURE (glTF models, Khronos sample assets by Wayfair) ---------- */
+const _b = new THREE.Box3(), _s = new THREE.Vector3(), _c = new THREE.Vector3();
+// Wrap a model so its footprint matches a target size (metres); null = keep the model's own size on that axis.
+function fit(inner, tx = null, tz = null, ty = null) {
+  const pivot = new THREE.Group(); pivot.add(inner);
+  pivot.updateMatrixWorld(true); _b.setFromObject(pivot); _b.getSize(_s);
+  pivot.scale.set(tx ? tx / _s.x : 1, ty ? ty / _s.y : 1, tz ? tz / _s.z : 1);
+  pivot.updateMatrixWorld(true); _b.setFromObject(pivot); _b.getCenter(_c);
+  pivot.position.set(-_c.x, -_b.min.y, -_c.z);
+  const g = new THREE.Group(); g.add(pivot); return g;
+}
+// Cushions found by ray-casting onto the real sofa: hit the back, then the seat.
+function cushionsOn(sofa, facing, zc) {
+  sofa.updateMatrixWorld(true);
+  const rc = new THREE.Raycaster(), out = [];
+  for (const [zl, m, sz] of [[-0.95, mats.clayFabric, 0.46], [-0.45, mats.pillow, 0.44], [0.5, mats.clayFabric, 0.42], [0.95, mats.pillow, 0.46]]) {
+    const z = zc + zl * facing;
+    rc.set(new THREE.Vector3(sofa.position.x + facing * 1.2, 0.66, z), new THREE.Vector3(-facing, 0, 0));
+    const hb = rc.intersectObject(sofa, true)[0]; if (!hb) continue;
+    rc.set(new THREE.Vector3(hb.point.x + facing * 0.24, 1.6, z), new THREE.Vector3(0, -1, 0));
+    const hs = rc.intersectObject(sofa, true)[0]; if (!hs) continue;
+    const p = rbox(0.13, sz, sz, 0.06, m, 5);
+    p.position.set(hb.point.x + facing * 0.1, hs.point.y + sz / 2 - 0.03, z);
+    p.rotation.y = facing > 0 ? 0 : Math.PI; p.rotateZ(0.3); out.push(p);
+  }
+  return out;
+}
+// glTF buffers are shipped as base64 data URIs inside the .json; decode them here instead of fetching data: URLs.
+class DataUriBufferPlugin {
+  constructor(parser) { this.parser = parser; this.name = 'data_uri_buffers'; this.cache = new Map(); }
+  loadBufferView(index) {
+    const json = this.parser.json, view = json.bufferViews[index], buf = json.buffers[view.buffer];
+    if (!buf.uri || !buf.uri.startsWith('data:')) return null;
+    let ab = this.cache.get(view.buffer);
+    if (!ab) { const bin = atob(buf.uri.slice(buf.uri.indexOf(',') + 1)), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); ab = u8.buffer; this.cache.set(view.buffer, ab); }
+    const off = view.byteOffset || 0; return Promise.resolve(ab.slice(off, off + view.byteLength));
+  }
+}
+async function buildRealFurniture(fur) {
+  const names = ['GlamVelvetSofa', 'IridescenceLamp', 'IridescentDishWithOlives', 'GlassVaseFlowers', 'SpecularSilkPouf', 'DiffuseTransmissionPlant'];
+  const loader = new GLTFLoader().register(p => new DataUriBufferPlugin(p)), P = {}; let n = 0;
+  await Promise.all(names.map(k => loader.loadAsync(`models/${k}.json`).then(g => { P[k] = g.scene; loadStep.textContent = `Loading real furniture models… ${++n} / ${names.length}`; })));
+  const real = new THREE.Group(); real.name = 'furniture_real'; fur.add(real); furnReal = real;
+  // S1: velvet sofa, recoloured ivory, stretched to the S1 footprint 3000 x 950
+  P.GlamVelvetSofa.traverse(o => { if (o.isMesh && /fabric/i.test(o.name)) { const m = o.material.clone(); m.name = 'S1_ivory_velvet'; m.map = null; m.color.set('#e6dcc8'); m.roughness = 0.85; m.sheen = 1; m.sheenColor.set('#fff3e2'); m.sheenRoughness = 0.5; o.material = m; } });
+  const zc = 3.25, sxA = AXIS - 0.9 - D.S1.D / 2, sxB = AXIS + 0.9 + D.S1.D / 2;
+  for (const [x, facing] of [[sxA, 1], [sxB, -1]]) {
+    const inner = P.GlamVelvetSofa.clone(true); inner.rotation.y = Math.PI / 2; // model front +Z -> +X
+    const sofa = fit(inner, D.S1.D, D.S1.L); sofa.name = 'S1_sofa_real'; sofa.position.set(x, 0, zc); if (facing < 0) sofa.rotation.y = Math.PI;
+    real.add(sofa); cushionsOn(sofa, facing, zc).forEach(c => real.add(c));
+  }
+  // table lamps on the side tables, real size
+  for (const x of [sxA, sxB]) { const l = fit(P.IridescenceLamp.clone(true)); l.position.set(x, 0.53, 1.38); l.rotation.y = 0.5; real.add(l); }
+  // olive dish on T1 (north), glass vases on the credenza, real size
+  const dish = fit(P.IridescentDishWithOlives); dish.position.set(AXIS, 0.372, zc - 0.5); real.add(dish);
+  const vases = fit(P.GlassVaseFlowers); vases.position.set(AXIS - 0.5, 0.6, 0.29); real.add(vases);
+  // terracotta silk floor poufs facing the pool
+  P.SpecularSilkPouf.traverse(o => { if (o.isMesh) { const m = o.material.clone(); m.name = 'pouf_terracotta_silk'; m.color.set('#9b4b36'); if (m.sheenColor) m.sheenColor.set('#eaa184'); if (m.specularColor) m.specularColor.set('#ffe2d2'); o.material = m; } });
+  for (const dx of [-0.36, 0.36]) { const pf = fit(P.SpecularSilkPouf.clone(true)); pf.position.set(AXIS + dx, 0, 4.78); pf.rotation.y = dx * 2; real.add(pf); }
+  // caladium in a terracotta pot, SE corner
+  // the sample plant is a lighting demo: switch off its glowing fireflies (emissive pot texture + wings)
+  P.DiffuseTransmissionPlant.traverse(o => { if (!o.isMesh) return; if (/wings/i.test(o.material.name)) o.visible = false; else if (o.material.emissiveMap) { const m = o.material.clone(); m.emissiveMap = null; m.emissive.set(0x000000); o.material = m; } });
+  const plant = fit(P.DiffuseTransmissionPlant); plant.position.set(6.55, 0, 5.42); plant.rotation.y = 2.4; real.add(plant);
+}
+function setFurniture(mode) {
+  if (!furnReal) mode = 'block';
+  furnMode = mode; furnReal && (furnReal.visible = mode === 'real'); furnBlock.visible = mode === 'block';
+  $('fReal').setAttribute('aria-pressed', String(mode === 'real')); $('fBlock').setAttribute('aria-pressed', String(mode === 'block'));
+  refreshPT();
 }
 
 /* =====================================================================
@@ -956,7 +1047,8 @@ function applyLight() {
   L.hemi.intensity = pt ? 0 : (day ? 0.35 : 0.12);
   L.fill.visible = L.hemi.visible = !pt; // fakes for raster only; the path tracer would draw the fill panel
   glassPanes.forEach(g => g.visible = !pt); // arch-viz practice: clear glass is left out of path tracing (frames stay)
-  if (poolWater) poolWater.visible = !pt;   // water caustics = fireflies at browser sample counts
+  // path tracing: deep water as a dark mirror (no refraction caustics / fireflies at browser sample counts)
+  waterMat.transmission = pt ? 0 : 1; waterMat.color.set(pt ? '#1f5c60' : '#ffffff'); waterMat.roughness = pt ? 0.06 : 0.03;
   renderer.toneMappingExposure = pt ? (day ? 2.3 : 1.6) : (day ? 0.92 : 1.0);
 }
 
@@ -1030,6 +1122,7 @@ async function enablePathTracing() {
       pathTracer.minSamples = 1; pathTracer.fadeDuration = 250; pathTracer.dynamicLowRes = true; pathTracer.lowResScale = 0.3;
       pathTracer.renderScale = Math.min(1, 1.25 / renderer.getPixelRatio());
       pathTracer.tiles.set(lowPower ? 3 : 2, lowPower ? 3 : 2);
+      pathTracer.textureSize.set(512, 512); // ~60 texture layers: keep GPU memory near 60 MB
     }
     if (renderMode !== 'pt') return;
     statusEl.textContent = 'Building ray-tracing structure (BVH)…';
@@ -1085,6 +1178,7 @@ $('mRaster').onclick = () => { if (renderMode !== 'raster') { disablePathTracing
 $('mPT').onclick = () => { if (renderMode !== 'pt') { renderMode = 'pt'; setModeButtons(); enablePathTracing(); } };
 const setLight = m => { lightMode = m; $('lDay').setAttribute('aria-pressed', String(m === 'day')); $('lEve').setAttribute('aria-pressed', String(m === 'eve')); applyLight(); if (pathTracer && renderMode === 'pt') { pathTracer.updateLights(); pathTracer.updateMaterials(); pathTracer.updateEnvironment(); pathTracer.pausePathTracing = false; } };
 $('lDay').onclick = () => setLight('day'); $('lEve').onclick = () => setLight('eve');
+$('fReal').onclick = () => setFurniture('real'); $('fBlock').onclick = () => setFurniture('block');
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
 $('tDims').onchange = e => setDims(e.target.checked);
 $('tCeil').onchange = e => { tCeilUserOff = !e.target.checked; setCeiling(e.target.checked); };
@@ -1106,15 +1200,16 @@ addEventListener('resize', resize);
   try {
     await build();
     await step('Lighting the room…', 92);
-    applyLight(); makeComposer(); resize(); setView('hero', true);
+    applyLight(); setFurniture(furnReal ? 'real' : 'block'); makeComposer(); resize(); setView('hero', true);
     await step('Ready', 100);
     $('loader').classList.add('done');
     requestAnimationFrame(frame);
     window.__app = {
-      ready: true, setView: (n) => setView(n, true), setLight, setDims,
+      ready: true, setView: (n) => setView(n, true), setLight, setDims, setFurniture,
       setMode: async (m) => { if (m === 'pt') { renderMode = 'pt'; setModeButtons(); await enablePathTracing(); } else { disablePathTracing(); setModeButtons(); } },
       samples: () => pathTracer ? pathTracer.samples : 0, isCompiling: () => pathTracer ? pathTracer.isCompiling : false,
       setMaxSamples: (n) => { maxSamples = n; },
+      debug: () => ({ pathTracer, sun: L.sun, scene }),
       spec: () => ({
         units: 'metres, three.js Y-up, origin NW inside corner of living area',
         views: VIEWS, dims: D,

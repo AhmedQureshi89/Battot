@@ -13,6 +13,7 @@ A measured 3D model of the **Living Area (الصالة بجوار المسبح)*
 | F1 floor | porcelain, limestone look, 600 × 1200 | B-03 |
 | Pool | 8.10 × 2.80 m, P1 mosaic | B-02 / B-03 |
 | Rug, credenza, oak fin screen, decor | new proposals | this model |
+| Real furniture models | see below | Khronos glTF Sample Assets |
 
 Coordinates: metres, origin at the inside north-west corner of the living area, +X east, +Z south (toward the pool), +Y up.
 
@@ -23,6 +24,8 @@ Coordinates: metres, origin at the inside north-west corner of the living area, 
 | `index.html` | The interactive model. Real-time (three.js WebGL) and path-traced (three-gpu-pathtracer) modes, day/evening light, camera views, dimensions. Open it in Chrome, Edge, Safari or Firefox. |
 | `tools/capture.cjs` | Headless capture: screenshots, path-traced stills, and GLB export. |
 | `blender/render_cycles.py` | Renders the exported GLB with Blender Cycles (the `bpy` pip package). |
+| `models/` | Real furniture models as glTF: `<name>.json` (geometry embedded) + `.webp` textures, 1024 px max. |
+| `tools/optimize-model.mjs`, `tools/gltf-to-web.mjs` | Shrink a model, then split it into web-host-friendly `.json` + `.webp` files. |
 | `renders/` | Output images used in the "Compare render engines" panel. |
 
 ## Pipeline
@@ -53,3 +56,19 @@ python blender/render_cycles.py --glb out/living-area.glb --spec out/scene.json 
 ```
 
 Views: `hero` (toward pool), `lounge` (toward credenza), `corner`, `plan`. Lights: `day`, `eve`.
+
+## Real furniture models
+
+The page has a **Furniture** switch: *Real models* (default) or *Simple blocks* (the exact S1 / T1 boxes).
+The models load from `models/`, so open the page through a web server (`npx serve .`), not by double-clicking the file.
+
+| Model | Used as | Size in scene | Licence |
+|---|---|---|---|
+| GlamVelvetSofa | S1 sofa ×2, recoloured ivory | stretched to 3000 × 950 (model is 2188 × 1023) | © 2021 Wayfair LLC, Eric Chadwick, CC BY 4.0 |
+| SpecularSilkPouf | floor pouf ×2, recoloured terracotta | real size Ø610 × 200 | © 2023 Wayfair LLC, Eric Chadwick, CC BY 4.0 |
+| IridescenceLamp | table lamp ×2 | real size Ø300 × 476 | © Wayfair LLC, Eric Chadwick, CC BY 4.0 |
+| IridescentDishWithOlives | dish on T1 | real size Ø460 | © Wayfair LLC, Eric Chadwick, CC BY 4.0 |
+| DiffuseTransmissionPlant | potted plant, SE corner | real size | mesh CC0 (Rico Cilliers), materials © Darmstadt Graphics Group, CC BY 4.0 |
+| GlassVaseFlowers | vases on credenza | real size | CC0 (Eric Chadwick, Rico Cilliers) |
+
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets. Cushions on the real sofas are placed by ray-casting onto the sofa's back and seat.
