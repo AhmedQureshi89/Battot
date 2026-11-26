@@ -1,3 +1,7 @@
 out/
 node_modules/
 *.blend1
+# client data: never commit
+private/
+*.rvt
+*.ifc
